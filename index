@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五年級英文下學期期末總複習 - 翰林版</title>
+    <!-- Tailwind CSS for modern interactive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for friendly, legible typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for interactive educational icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Quicksand', 'Noto Sans TC', sans-serif;
+            background-color: #f0f7ff;
+        }
+        .tab-active {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        .card-pop {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card-pop:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        /* Custom progress bar transition */
+        .progress-bar-fill {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Confetti Canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+        /* Pulse speaking icon animation */
+        @keyframes speak-pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .speaking-active {
+            animation: speak-pulse 1s infinite;
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col pb-12">
+
+    <!-- Confetti canvas for high score celebrations -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Interactive Dashboard Banner -->
+    <header class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 text-white shadow-lg sticky top-0 z-40 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-md">
+                    <span class="text-3xl">🦁</span>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">五年級英文期末複習</h1>
+                    <p class="text-xs text-blue-100 font-medium">翰林版 Unit 3 & Unit 4 互動學習網</p>
+                </div>
+            </div>
+            
+            <!-- Gamification / Stats Panel -->
+            <div class="flex items-center space-x-4 bg-white/10 px-4 py-2 rounded-2xl backdrop-blur-sm border border-white/10">
+                <div class="text-center">
+                    <span class="text-xs text-blue-100 block font-semibold">🌟 我的經驗值</span>
+                    <span id="xp-display" class="font-bold text-lg text-yellow-300">0 XP</span>
+                </div>
+                <div class="h-8 w-[1px] bg-white/20"></div>
+                <div class="text-center">
+                    <span class="text-xs text-blue-100 block font-semibold">🏆 榮譽勳章</span>
+                    <span id="badge-count" class="font-bold text-lg text-pink-300">0/4</span>
+                </div>
+                <div class="h-8 w-[1px] bg-white/20"></div>
+                <!-- Interactive audio switch -->
+                <button onclick="toggleAudioAssistant()" id="audio-btn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-yellow-300" title="點擊切換發音助教說明">
+                    <i class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Interactive Progress Tracker -->
+        <div class="w-full bg-black/10 h-2">
+            <div id="overall-progress" class="bg-yellow-400 h-2 progress-bar-fill w-0"></div>
+        </div>
+    </header>
+
+    <!-- Sound Helper Tip Box -->
+    <div class="max-w-6xl mx-auto px-4 mt-4 w-full">
+        <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-2xl flex items-center justify-between shadow-sm">
+            <div class="flex items-center space-x-2">
+                <span class="text-xl">🗣️</span>
+                <p class="text-sm font-medium">
+                    <strong class="text-blue-900">魔法發音功能已啟用！</strong> 
+                    點擊單字旁的 <i class="fa-solid fa-volume-high text-blue-500 mx-1"></i> 按鈕，即可聽取純正的真人英文發音喔！
+                </p>
+            </div>
+            <button onclick="speak('Welcome, let\'s study English together!')" class="bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1.5 rounded-xl font-bold transition shadow-sm">
+                測試聲音 <i class="fa-solid fa-play ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 mt-6 w-full">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-100 p-1.5 rounded-2xl shadow-inner">
+            <button onclick="switchTab('unit3')" id="tab-unit3" class="tab-btn py-3 px-4 rounded-xl font-bold text-sm md:text-base text-slate-600 hover:bg-white/50 transition-all text-center flex justify-center items-center gap-2">
+                🦁 U3 動物世界
+            </button>
+            <button onclick="switchTab('unit4')" id="tab-unit4" class="tab-btn py-3 px-4 rounded-xl font-bold text-sm md:text-base text-slate-600 hover:bg-white/50 transition-all text-center flex justify-center items-center gap-2">
+                💪 U4 身體與健康
+            </button>
+            <button onclick="switchTab('phonics')" id="tab-phonics" class="tab-btn py-3 px-4 rounded-xl font-bold text-sm md:text-base text-slate-600 hover:bg-white/50 transition-all text-center flex justify-center items-center gap-2">
+                🗣️ Phonics 發音秘笈
+            </button>
+            <button onclick="switchTab('achievements')" id="tab-achievements" class="tab-btn py-3 px-4 rounded-xl font-bold text-sm md:text-base text-slate-600 hover:bg-white/50 transition-all text-center flex justify-center items-center gap-2">
+                🏆 榮譽殿堂 & 挑戰
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Sections -->
+    <main class="max-w-6xl mx-auto px-4 mt-6 flex-grow w-full">
+
+        <!-- ==================== UNIT 3 SECTION ==================== -->
+        <section id="content-unit3" class="tab-content block">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Learning Content Panel -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <span class="text-3xl">🦁</span>
+                            <h2 class="text-2xl font-bold text-slate-800">Unit 3: How Many Lions Are There?</h2>
+                        </div>
+                        <p class="text-slate-500 mb-6 text-sm">本單元的核心在於觀察森林與農場裡的動物，並學會詢問與描述「動物的數量」。</p>
+
+                        <!-- Animal Cards Interactive Grid -->
+                        <h3 class="text-lg font-bold text-indigo-700 mb-3"><i class="fa-solid fa-paw mr-2"></i>核心單字庫（點擊喇叭可以發音喔！）</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                            <!-- Card Bear -->
+                            <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-100 text-center card-pop flex flex-col justify-between items-center relative">
+                                <span class="text-4xl mb-1">🐻</span>
+                                <span class="font-bold text-slate-700 block text-sm">bear / bears</span>
+                                <span class="text-xs text-amber-700 block mb-3">熊</span>
+                                <button onclick="speak('bear. bears.')" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Elephant -->
+                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🐘</span>
+                                <span class="font-bold text-slate-700 block text-sm">elephant / elephants</span>
+                                <span class="text-xs text-blue-700 block mb-3">大象 (母音開頭)</span>
+                                <button onclick="speak('an elephant. elephants.')" class="bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Horse -->
+                            <div class="bg-orange-50/50 p-4 rounded-2xl border border-orange-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🐴</span>
+                                <span class="font-bold text-slate-700 block text-sm">horse / horses</span>
+                                <span class="text-xs text-orange-700 block mb-3">馬 (發/ɪz/音)</span>
+                                <button onclick="speak('horse. horses.')" class="bg-orange-500/10 hover:bg-orange-500/20 text-orange-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Lion -->
+                            <div class="bg-yellow-50/50 p-4 rounded-2xl border border-yellow-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🦁</span>
+                                <span class="font-bold text-slate-700 block text-sm">lion / lions</span>
+                                <span class="text-xs text-yellow-700 block mb-3">獅子</span>
+                                <button onclick="speak('lion. lions.')" class="bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Monkey -->
+                            <div class="bg-yellow-50/50 p-4 rounded-2xl border border-yellow-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🐒</span>
+                                <span class="font-bold text-slate-700 block text-sm">monkey / monkeys</span>
+                                <span class="text-xs text-yellow-700 block mb-3">猴子</span>
+                                <button onclick="speak('monkey. monkeys.')" class="bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Tiger -->
+                            <div class="bg-orange-50/50 p-4 rounded-2xl border border-orange-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🐯</span>
+                                <span class="font-bold text-slate-700 block text-sm">tiger / tigers</span>
+                                <span class="text-xs text-orange-700 block mb-3">老虎</span>
+                                <button onclick="speak('tiger. tigers.')" class="bg-orange-500/10 hover:bg-orange-500/20 text-orange-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Turtle -->
+                            <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🐢</span>
+                                <span class="font-bold text-slate-700 block text-sm">turtle / turtles</span>
+                                <span class="text-xs text-emerald-700 block mb-3">烏龜</span>
+                                <button onclick="speak('turtle. turtles.')" class="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- Card Zebra -->
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🦓</span>
+                                <span class="font-bold text-slate-700 block text-sm">zebra / zebras</span>
+                                <span class="text-xs text-slate-600 block mb-3">斑馬</span>
+                                <button onclick="speak('zebra. zebras.')" class="bg-slate-500/10 hover:bg-slate-500/20 text-slate-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Grammar Visualizer -->
+                        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl p-5 border border-indigo-100">
+                            <h4 class="font-bold text-indigo-900 mb-3"><i class="fa-solid fa-circle-exclamation mr-1.5"></i>文法必考大對決：數量問答公式</h4>
+                            
+                            <div class="bg-white rounded-xl p-4 shadow-sm border border-indigo-100/50 space-y-4">
+                                <div>
+                                    <span class="bg-indigo-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">公式一：問句</span>
+                                    <p class="font-bold text-slate-800 text-base mt-2">
+                                        How many + <span class="text-red-500 underline decoration-2">複數動物名詞</span> + are there?
+                                    </p>
+                                    <p class="text-xs text-slate-500 mt-1">⚠️ 必考考點：不論你想問幾隻，How many 後面一律用複數（加 s 或是特殊變化）！</p>
+                                </div>
+                                <div class="border-t border-slate-100 pt-3">
+                                    <span class="bg-emerald-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">公式二：答句</span>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                        <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
+                                            <span class="text-xs font-bold text-emerald-800">當只有【一隻】時：</span>
+                                            <p class="font-bold text-slate-800 text-sm mt-1">There <span class="text-emerald-600 font-bold">is one</span> bear.</p>
+                                            <p class="text-xs text-slate-500">搭配單數 be 動詞 is 與 one 並且字尾不加 s。</p>
+                                        </div>
+                                        <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100">
+                                            <span class="text-xs font-bold text-sky-800">當有【多隻】時：</span>
+                                            <p class="font-bold text-slate-800 text-sm mt-1">There <span class="text-sky-600 font-bold">are five</span> bears.</p>
+                                            <p class="text-xs text-slate-500">搭配複數 be 動詞 are 與數字，名詞字尾要加 s。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dialogue Section -->
+                        <div class="mt-6">
+                            <h4 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-comments mr-2 text-indigo-500"></i>生活實用會話</h4>
+                            <div class="space-y-2">
+                                <div class="bg-slate-50 hover:bg-slate-100 p-3 rounded-xl flex justify-between items-center transition">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">"Be careful!"</p>
+                                        <p class="text-xs text-slate-500">小心點！/ 注意安全！（當看到有人快踩空或靠近危險時）</p>
+                                    </div>
+                                    <button onclick="speak('Be careful!')" class="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600 transition"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <div class="bg-slate-50 hover:bg-slate-100 p-3 rounded-xl flex justify-between items-center transition">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">"Can you give me a hand?"</p>
+                                        <p class="text-xs text-slate-500">你可以幫我個忙嗎？（請求他人協助提重物或幫忙時）</p>
+                                    </div>
+                                    <button onclick="speak('Can you give me a hand?')" class="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600 transition"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unit 3 Quiz Panel (Interactive Questions) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-fit">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-indigo-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gamepad"></i> Unit 3 知識隨堂測驗
+                        </h3>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-2.5 py-1 rounded-full">3 題大挑戰</span>
+                    </div>
+                    
+                    <div id="u3-quiz-container" class="space-y-6">
+                        <!-- Question 1 -->
+                        <div class="quiz-item" data-q="u3_1">
+                            <p class="text-sm font-bold text-slate-800 mb-2">1. A: How many _____ are there? B: There is only one.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u3_1', 'A', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (A) elephant
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_1', 'B', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (B) elephants
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_1', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (C) an elephant
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="quiz-item" data-q="u3_2">
+                            <p class="text-sm font-bold text-slate-800 mb-2">2. A: What do you see? B: I see ________ elephant under the tree.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u3_2', 'A', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (A) a
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_2', 'B', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (B) an
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_2', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (C) x (不加)
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+
+                        <!-- Question 3 -->
+                        <div class="quiz-item" data-q="u3_3">
+                            <p class="text-sm font-bold text-slate-800 mb-2">3. A: How many zebras are there? B: There ________ one zebra near the lake.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u3_3', 'A', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (A) is
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_3', 'B', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (B) are
+                                </button>
+                                <button onclick="answerQuestion(this, 'u3_3', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold">
+                                    (C) have
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== UNIT 4 SECTION ==================== -->
+        <section id="content-unit4" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Learning Content Panel -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <span class="text-3xl">💪</span>
+                            <h2 class="text-2xl font-bold text-slate-800">Unit 4: What's Wrong?</h2>
+                        </div>
+                        <p class="text-slate-500 mb-6 text-sm">本單元學習認識自己身體部位的單字，並能精準向醫生或家人描述痛覺、流鼻水、頭痛等不適症狀。</p>
+
+                        <!-- Body Parts Table Interactive Grid -->
+                        <h3 class="text-lg font-bold text-rose-700 mb-3"><i class="fa-solid fa-hand-holding-medical mr-2"></i>身體部位與症狀單字庫</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+                            <!-- arms -->
+                            <div class="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">💪</span>
+                                <span class="font-bold text-slate-700 block text-sm">arm / arms</span>
+                                <span class="text-xs text-rose-700 block mb-3">手臂</span>
+                                <button onclick="speak('arm. arms.')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- ears -->
+                            <div class="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">👂</span>
+                                <span class="font-bold text-slate-700 block text-sm">ear / ears</span>
+                                <span class="text-xs text-rose-700 block mb-3">耳朵</span>
+                                <button onclick="speak('ear. ears.')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- eyes -->
+                            <div class="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">👁️</span>
+                                <span class="font-bold text-slate-700 block text-sm">eye / eyes</span>
+                                <span class="text-xs text-rose-700 block mb-3">眼睛</span>
+                                <button onclick="speak('eye. eyes.')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- foot/feet -->
+                            <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🦶</span>
+                                <span class="font-bold text-slate-700 block text-sm text-amber-900 font-bold">foot / feet</span>
+                                <span class="text-xs text-amber-700 block mb-3">腳掌 (單複數不規則!)</span>
+                                <button onclick="speak('foot. feet.')" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- hands -->
+                            <div class="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🙌</span>
+                                <span class="font-bold text-slate-700 block text-sm">hand / hands</span>
+                                <span class="text-xs text-rose-700 block mb-3">手</span>
+                                <button onclick="speak('hand. hands.')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                            <!-- legs -->
+                            <div class="bg-rose-50/50 p-4 rounded-2xl border border-rose-100 text-center card-pop flex flex-col justify-between items-center">
+                                <span class="text-4xl mb-1">🦵</span>
+                                <span class="font-bold text-slate-700 block text-sm">leg / legs</span>
+                                <span class="text-xs text-rose-700 block mb-3">腿</span>
+                                <button onclick="speak('leg. legs.')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 text-xs px-3 py-1 rounded-full transition font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-volume-high"></i> 讀音
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Symptoms Grid -->
+                        <h4 class="font-bold text-indigo-800 mb-3"><i class="fa-solid fa-virus mr-2"></i>感冒不舒服症狀</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                            <!-- headache -->
+                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex items-center space-x-3 card-pop">
+                                <span class="text-3xl">🤕</span>
+                                <div class="flex-grow">
+                                    <span class="font-bold text-slate-700 block text-sm">headache</span>
+                                    <span class="text-xs text-blue-700">頭痛</span>
+                                </div>
+                                <button onclick="speak('headache')" class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg transition"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <!-- runny nose -->
+                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex items-center space-x-3 card-pop">
+                                <span class="text-3xl">🤧</span>
+                                <div class="flex-grow">
+                                    <span class="font-bold text-slate-700 block text-sm">runny nose</span>
+                                    <span class="text-xs text-blue-700">流鼻水</span>
+                                </div>
+                                <button onclick="speak('runny nose')" class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg transition"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <!-- toothache -->
+                            <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 flex items-center space-x-3 card-pop">
+                                <span class="text-3xl">🦷</span>
+                                <div class="flex-grow">
+                                    <span class="font-bold text-slate-700 block text-sm">toothache</span>
+                                    <span class="text-xs text-blue-700">牙痛</span>
+                                </div>
+                                <button onclick="speak('toothache')" class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg transition"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Visual interactive Grammar Generator for Unit 4 -->
+                        <div class="bg-gradient-to-br from-rose-50 to-amber-50 rounded-2xl p-5 border border-rose-100">
+                            <h4 class="font-bold text-rose-900 mb-2"><i class="fa-solid fa-shuffle mr-1.5"></i>【互動體驗】這兩個痛覺句型哪裡不同？</h4>
+                            <p class="text-xs text-rose-700 mb-4">點擊下方按鈕，觀察句子發生的「神奇文法變化」！</p>
+                            
+                            <!-- Toggle panel -->
+                            <div class="bg-white rounded-xl p-4 shadow-sm border border-rose-100/50 space-y-4">
+                                <div class="flex flex-wrap gap-2 justify-center py-2">
+                                    <button onclick="toggleHurtDemo('leg')" id="btn-hurt-leg" class="demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-500 text-white transition-all shadow-sm">
+                                        🦵 一條腿痛 (Leg)
+                                    </button>
+                                    <button onclick="toggleHurtDemo('legs')" id="btn-hurt-legs" class="demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all text-slate-600">
+                                        🦵🦵 雙腿痛 (Legs)
+                                    </button>
+                                    <button onclick="toggleHurtDemo('foot')" id="btn-hurt-foot" class="demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all text-slate-600">
+                                        🦶 一隻腳痛 (Foot)
+                                    </button>
+                                    <button onclick="toggleHurtDemo('feet')" id="btn-hurt-feet" class="demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all text-slate-600">
+                                        🦶🦶 雙腳痛 (Feet)
+                                    </button>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-xl text-center border border-slate-100">
+                                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">對應的英文句子</p>
+                                    <p id="hurt-sentence" class="text-lg font-bold text-slate-800">My leg <span class="text-rose-600 underline font-extrabold decoration-2">hurts</span>.</p>
+                                    <p id="hurt-explanation" class="text-xs text-slate-500 mt-2">單數部位 (leg) 當主詞，動詞必須加 s 寫成 hurts！</p>
+                                    <button onclick="speak(document.getElementById('hurt-sentence').innerText)" class="mt-2 text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-full font-bold transition">
+                                        發音唸給我聽 <i class="fa-solid fa-volume-high ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                                    <span class="text-xs font-bold text-indigo-800">格式一：【部位】+ hurts/hurt</span>
+                                    <p class="text-xs text-slate-600 mt-1">單數部位加 s：My leg <strong class="text-rose-600">hurts</strong>.</p>
+                                    <p class="text-xs text-slate-600">複數部位不加：My eyes <strong class="text-indigo-600">hurt</strong>.</p>
+                                </div>
+                                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                                    <span class="text-xs font-bold text-indigo-800">格式二：I have a... +【症狀】</span>
+                                    <p class="text-xs text-slate-600 mt-1">一定要放冠詞 <strong class="text-amber-600">a</strong>：I have <strong class="text-amber-600">a</strong> headache.</p>
+                                    <p class="text-xs text-slate-600">（絕對不能省略 a 喔！）</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dialogue Section -->
+                        <div>
+                            <h4 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-comments text-rose-500 mr-2"></i>生活實用會話</h4>
+                            <div class="space-y-2">
+                                <div class="bg-slate-50 hover:bg-slate-100 p-3 rounded-xl flex justify-between items-center transition">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">"Calm down."</p>
+                                        <p class="text-xs text-slate-500">冷靜下來。/ 不要慌張。（朋友生氣、害怕或緊張時的安撫用語）</p>
+                                    </div>
+                                    <button onclick="speak('Calm down.')" class="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600 transition"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <div class="bg-slate-50 hover:bg-slate-100 p-3 rounded-xl flex justify-between items-center transition">
+                                    <div>
+                                        <p class="font-bold text-slate-800 text-sm">"Take care!"</p>
+                                        <p class="text-xs text-slate-500">保重！/ 照顧好身體！（當跟生病的朋友道別時最合適的溫情問候）</p>
+                                    </div>
+                                    <button onclick="speak('Take care!')" class="p-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-600 transition"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unit 4 Quiz Panel (Interactive Questions) -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-fit">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-rose-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gamepad"></i> Unit 4 知識隨堂測驗
+                        </h3>
+                        <span class="text-xs bg-rose-100 text-rose-800 font-bold px-2.5 py-1 rounded-full">3 題大挑戰</span>
+                    </div>
+                    
+                    <div id="u4-quiz-container" class="space-y-6">
+                        <!-- Question 1 -->
+                        <div class="quiz-item" data-q="u4_1">
+                            <p class="text-sm font-bold text-slate-800 mb-2">1. A: What's wrong? B: My feet ________.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u4_1', 'A', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (A) hurt
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_1', 'B', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (B) hurts
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_1', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (C) hurting
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="quiz-item" data-q="u4_2">
+                            <p class="text-sm font-bold text-slate-800 mb-2">2. A: I have ________ toothache. B: Oh, you should see a dentist.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u4_2', 'A', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (A) a
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_2', 'B', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (B) an
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_2', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (C) x (不加)
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+
+                        <!-- Question 3 -->
+                        <div class="quiz-item" data-q="u4_3">
+                            <p class="text-sm font-bold text-slate-800 mb-2">3. A: Are you okay? B: Ouch! My arm ________.</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'u4_3', 'A', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (A) hurt
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_3', 'B', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (B) hurts
+                                </button>
+                                <button onclick="answerQuestion(this, 'u4_3', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-rose-50 transition text-xs font-semibold">
+                                    (C) is hurted
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PHONICS SECTION ==================== -->
+        <section id="content-phonics" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Learning Content Panel -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <span class="text-3xl">🗣️</span>
+                            <h2 class="text-2xl font-bold text-slate-800">Part 3: Phonics 字母發音特訓</h2>
+                        </div>
+                        <p class="text-slate-500 mb-6 text-sm">點擊下方喇叭與字詞，聽聽這幾組發音相似的字母組合在口中不同的氣流變化吧！</p>
+
+                        <!-- Group 1: ch vs sh -->
+                        <div class="bg-violet-50 rounded-2xl p-5 border border-violet-100 mb-6">
+                            <h3 class="text-lg font-bold text-violet-800 mb-3"><i class="fa-solid fa-volume-high mr-2"></i>【ch】/tʃ/（爆破音）與【sh】/ʃ/（摩擦音）</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-4 shadow-sm border border-violet-200/50">
+                                    <span class="bg-violet-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">ch /tʃ/ 短促噴氣</span>
+                                    <p class="text-xs text-slate-500 mt-2">嘴微噘，舌尖頂住上顎，快速用力噴氣發出「氣音」。</p>
+                                    <div class="grid grid-cols-3 gap-2 mt-3">
+                                        <button onclick="speak('chair')" class="p-2 bg-violet-50 hover:bg-violet-100 rounded-lg text-xs font-bold text-violet-700 text-center flex flex-col items-center">
+                                            <span>chair</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(椅子)</span>
+                                        </button>
+                                        <button onclick="speak('church')" class="p-2 bg-violet-50 hover:bg-violet-100 rounded-lg text-xs font-bold text-violet-700 text-center flex flex-col items-center">
+                                            <span>church</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(教堂)</span>
+                                        </button>
+                                        <button onclick="speak('lunch')" class="p-2 bg-violet-50 hover:bg-violet-100 rounded-lg text-xs font-bold text-violet-700 text-center flex flex-col items-center">
+                                            <span>lunch</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(午餐)</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4 shadow-sm border border-violet-200/50">
+                                    <span class="bg-teal-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">sh /ʃ/ 持續摩擦</span>
+                                    <p class="text-xs text-slate-500 mt-2">嘴唇微微噘起，氣流源源不斷送出，就像叫人安靜「噓——」。</p>
+                                    <div class="grid grid-cols-3 gap-2 mt-3">
+                                        <button onclick="speak('fish')" class="p-2 bg-teal-50 hover:bg-teal-100 rounded-lg text-xs font-bold text-teal-700 text-center flex flex-col items-center">
+                                            <span>fish</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(魚)</span>
+                                        </button>
+                                        <button onclick="speak('shop')" class="p-2 bg-teal-50 hover:bg-teal-100 rounded-lg text-xs font-bold text-teal-700 text-center flex flex-col items-center">
+                                            <span>shop</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(商店)</span>
+                                        </button>
+                                        <button onclick="speak('short')" class="p-2 bg-teal-50 hover:bg-teal-100 rounded-lg text-xs font-bold text-teal-700 text-center flex flex-col items-center">
+                                            <span>short</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">(矮/短的)</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Sentence Challenge -->
+                            <div class="mt-4 bg-white/75 p-3 rounded-xl border border-violet-100 flex justify-between items-center">
+                                <div>
+                                    <span class="text-xs font-bold text-violet-800">🗣️ 發音大挑戰 sentence：</span>
+                                    <p class="text-xs font-semibold text-slate-700 italic mt-1">"Charlie sits on a chair, eating lunch near a shop with a short shark."</p>
+                                </div>
+                                <button onclick="speak('Charlie sits on a chair, eating lunch near a shop with a short shark.')" class="p-2.5 bg-violet-200 hover:bg-violet-300 rounded-xl text-violet-800 transition"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Group 2: ng vs nk -->
+                        <div class="bg-emerald-50 rounded-2xl p-5 border border-emerald-100">
+                            <h3 class="text-lg font-bold text-emerald-800 mb-3"><i class="fa-solid fa-volume-high mr-2"></i>【-ng】/ŋ/（結尾鼻音）與【-nk】/ŋk/（鼻音+氣音）</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-200/50">
+                                    <span class="bg-emerald-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">-ng /ŋ/ 連續後鼻音</span>
+                                    <p class="text-xs text-slate-500 mt-2">聲音從鼻腔哼出，聲帶震動，嘴巴保持微開不閉合。</p>
+                                    <div class="grid grid-cols-3 gap-2 mt-3">
+                                        <button onclick="speak('king')" class="p-2 bg-emerald-50 hover:bg-emerald-100 rounded-lg text-xs font-bold text-emerald-700 text-center flex flex-col items-center">
+                                            <span>king</span>
+                                            <span class="text-[10px] text-slate-400 font-normal font-bold">國王</span>
+                                        </button>
+                                        <button onclick="speak('ring')" class="p-2 bg-emerald-50 hover:bg-emerald-100 rounded-lg text-xs font-bold text-emerald-700 text-center flex flex-col items-center">
+                                            <span>ring</span>
+                                            <span class="text-[10px] text-slate-400 font-normal font-bold">戒指</span>
+                                        </button>
+                                        <button onclick="speak('sing')" class="p-2 bg-emerald-50 hover:bg-emerald-100 rounded-lg text-xs font-bold text-emerald-700 text-center flex flex-col items-center">
+                                            <span>sing</span>
+                                            <span class="text-[10px] text-slate-400 font-normal font-bold">唱歌</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-xl p-4 shadow-sm border border-emerald-200/50">
+                                    <span class="bg-amber-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">-nk /ŋk/ 鼻音後塞氣音</span>
+                                    <p class="text-xs text-slate-500 mt-2">發完鼻音之後，舌根往後塞住，最後放開吐出無聲的 /k/ 氣音。</p>
+                                    <div class="grid grid-cols-3 gap-2 mt-3">
+                                        <button onclick="speak('bank')" class="p-2 bg-amber-50 hover:bg-amber-100 rounded-lg text-xs font-bold text-amber-700 text-center flex flex-col items-center">
+                                            <span>bank</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">銀行</span>
+                                        </button>
+                                        <button onclick="speak('Hank')" class="p-2 bg-amber-50 hover:bg-amber-100 rounded-lg text-xs font-bold text-amber-700 text-center flex flex-col items-center">
+                                            <span>Hank</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">漢克</span>
+                                        </button>
+                                        <button onclick="speak('pink')" class="p-2 bg-amber-50 hover:bg-amber-100 rounded-lg text-xs font-bold text-amber-700 text-center flex flex-col items-center">
+                                            <span>pink</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">粉紅色</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Sentence Challenge -->
+                            <div class="mt-4 bg-white/75 p-3 rounded-xl border border-emerald-100 flex justify-between items-center">
+                                <div>
+                                    <span class="text-xs font-bold text-emerald-800">🗣️ 發音大挑戰 sentence：</span>
+                                    <p class="text-xs font-semibold text-slate-700 italic mt-1">"Hank likes to sing and wear a pink ring at the bank."</p>
+                                </div>
+                                <button onclick="speak('Hank likes to sing and wear a pink ring at the bank.')" class="p-2.5 bg-emerald-200 hover:bg-emerald-300 rounded-xl text-emerald-800 transition"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phonics Quiz Panel -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 h-fit">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-violet-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gamepad"></i> Phonics 隨堂測驗
+                        </h3>
+                        <span class="text-xs bg-violet-100 text-violet-800 font-bold px-2.5 py-1 rounded-full">2 題大挑戰</span>
+                    </div>
+                    
+                    <div id="phonics-quiz-container" class="space-y-6">
+                        <!-- Question 1 -->
+                        <div class="quiz-item" data-q="ph_1">
+                            <p class="text-sm font-bold text-slate-800 mb-2">1. 哪一個字的結尾發音與「ring (戒指)」同類？</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'ph_1', 'A', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-violet-50 transition text-xs font-semibold">
+                                    (A) bank (銀行)
+                                </button>
+                                <button onclick="answerQuestion(this, 'ph_1', 'B', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-violet-50 transition text-xs font-semibold">
+                                    (B) sing (唱歌)
+                                </button>
+                                <button onclick="answerQuestion(this, 'ph_1', 'C', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-violet-50 transition text-xs font-semibold">
+                                    (C) pink (粉紅色)
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+
+                        <!-- Question 2 -->
+                        <div class="quiz-item" data-q="ph_2">
+                            <p class="text-sm font-bold text-slate-800 mb-2">2. 聽發音："lunch"，它是屬於 ch /tʃ/ 還是 sh /ʃ/ 的發音呢？</p>
+                            <div class="space-y-2">
+                                <button onclick="answerQuestion(this, 'ph_2', 'A', true)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-violet-50 transition text-xs font-semibold">
+                                    (A) ch (短促噴氣)
+                                </button>
+                                <button onclick="answerQuestion(this, 'ph_2', 'B', false)" class="quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-violet-50 transition text-xs font-semibold">
+                                    (B) sh (持續摩擦)
+                                </button>
+                            </div>
+                            <div class="explanation hidden text-xs text-slate-500 mt-2 bg-blue-50 p-2.5 rounded-lg border border-blue-100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ACHIEVEMENTS / REWARDS SECTION ==================== -->
+        <section id="content-achievements" class="tab-content hidden">
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 max-w-3xl mx-auto text-center">
+                <span class="text-6xl mb-4 block">🏆</span>
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">英文高分殿堂</h2>
+                <p class="text-slate-500 text-sm mb-8">在這裡檢視你在各單元中完成的題目，並解鎖珍貴的探險榮譽勳章！</p>
+
+                <!-- Medal cards display -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                    <!-- Badge 1 -->
+                    <div id="badge-u3" class="bg-slate-50 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-center opacity-40 transition-all duration-500 flex flex-col justify-center items-center">
+                        <span class="text-4xl mb-2">🦁</span>
+                        <h4 class="font-bold text-sm text-slate-700">動物小專家</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Unit 3 測驗全對</p>
+                    </div>
+                    <!-- Badge 2 -->
+                    <div id="badge-u4" class="bg-slate-50 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-center opacity-40 transition-all duration-500 flex flex-col justify-center items-center">
+                        <span class="text-4xl mb-2">💪</span>
+                        <h4 class="font-bold text-sm text-slate-700">健康守護者</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Unit 4 測驗全對</p>
+                    </div>
+                    <!-- Badge 3 -->
+                    <div id="badge-ph" class="bg-slate-50 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-center opacity-40 transition-all duration-500 flex flex-col justify-center items-center">
+                        <span class="text-4xl mb-2">🗣️</span>
+                        <h4 class="font-bold text-sm text-slate-700">拼讀小神童</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">Phonics 測驗全對</p>
+                    </div>
+                    <!-- Badge 4 -->
+                    <div id="badge-perfect" class="bg-slate-50 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-center opacity-40 transition-all duration-500 flex flex-col justify-center items-center">
+                        <span class="text-4xl mb-2">👑</span>
+                        <h4 class="font-bold text-sm text-slate-700">英文大滿貫</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">全站所有測驗全對</p>
+                    </div>
+                </div>
+
+                <!-- Score Status Box -->
+                <div class="bg-blue-50 rounded-2xl p-6 border border-blue-100 max-w-md mx-auto">
+                    <h3 class="font-bold text-slate-800 text-lg mb-3">當前複習成就狀態</h3>
+                    <div class="space-y-2 text-sm text-slate-600">
+                        <div class="flex justify-between">
+                            <span>已答對題數：</span>
+                            <span id="correct-count-display" class="font-bold text-blue-600">0 / 8 題</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>當前經驗值：</span>
+                            <span id="score-xp-display" class="font-bold text-yellow-600">0 XP</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>解鎖勳章：</span>
+                            <span id="unlocked-badge-display" class="font-bold text-pink-600">0 / 4 個</span>
+                        </div>
+                    </div>
+                    <button onclick="resetAndTryAgain()" class="mt-6 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-md">
+                        重新挑戰全站測驗
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // State variables
+        let scoreState = {
+            u3_1: null,
+            u3_2: null,
+            u3_3: null,
+            u4_1: null,
+            u4_2: null,
+            u4_3: null,
+            ph_1: null,
+            ph_2: null
+        };
+        
+        let xpPoints = 0;
+        let speechOn = true;
+
+        // Sound helper mapping
+        const speechExplanations = {
+            u3_1: "【解析】只要是「How many...」的詢問句，後面固定搭配「複數名詞」，故答案為 (B) elephants。",
+            u3_2: "【解析】大象 elephant 是以母音 /e/ 開頭，所以單數的冠詞要用「an」，故答案為 (B) an。",
+            u3_3: "【解析】因為回答中提到「one zebra（一隻斑馬）」是單數，所以 be 動詞一定要使用單數的「is」，故答案為 (A) is。",
+            u4_1: "【解析】「feet」是「foot（腳掌）」的複數。當複數部位當主詞時，動詞不用加 s，故答案為 (A) hurt。",
+            u4_2: "【解析】在表達症狀如牙痛（toothache）時，英文單詞前一定要加上冠詞「a」，故答案為 (A) a。",
+            u4_3: "【解析】「arm（手臂）」是單數。當單數名詞作為主詞時，動詞必須加上 s 變成「hurts」，故答案為 (B) hurts。",
+            ph_1: "【解析】ring 字尾是「-ng」後鼻音，與 sing「唱歌」相同；而 bank 與 pink 是「-nk」收氣音，故答案為 (B) sing。",
+            ph_2: "【解析】lunch 的 ch 發短促、爆破的氣音 /tʃ/，就像 chair 與 church 相同，故答案為 (A) ch。"
+        };
+
+        // Text-to-Speech pronunciation helper
+        function speak(text) {
+            if (!speechOn) return;
+            
+            // Check speech synthesis support
+            if ('speechSynthesis' in window) {
+                // Cancel ongoing speaches
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // slightly slower for better student comprehension
+                
+                // Find custom English speaker voice if possible
+                const voices = window.speechSynthesis.getVoices();
+                const engVoice = voices.find(voice => voice.lang.includes('en-US') || voice.lang.includes('en-GB'));
+                if (engVoice) {
+                    utterance.voice = engVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Initialize voices for mobile browsers loading async
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+        }
+
+        // Audio Assistant toggle
+        function toggleAudioAssistant() {
+            speechOn = !speechOn;
+            const btn = document.getElementById('audio-btn');
+            if (speechOn) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high text-lg"></i>';
+                btn.className = "p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-yellow-300";
+                speak('Voice assistant enabled.');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-lg"></i>';
+                btn.className = "p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-slate-400";
+            }
+        }
+
+        // Switch between tabs smoothly
+        function switchTab(tabName) {
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            
+            // Show active section
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Toggle active classes on tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('tab-active');
+            
+            // Play tab notification speak
+            if (tabName === 'unit3') speak("Unit Three, How Many Lions Are There.");
+            if (tabName === 'unit4') speak("Unit Four, What's Wrong.");
+            if (tabName === 'phonics') speak("Phonics Practice.");
+            if (tabName === 'achievements') speak("Achievements and trophies.");
+        }
+
+        // Interactive Grammar helper for Unit 4 pain description
+        function toggleHurtDemo(bodyType) {
+            // Reset active style on all buttons in the toggle group
+            document.querySelectorAll('.demo-toggle-btn').forEach(btn => {
+                btn.className = "demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-all text-slate-600";
+            });
+            
+            const clickedBtn = document.getElementById(`btn-hurt-${bodyType}`);
+            clickedBtn.className = "demo-toggle-btn px-4 py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-500 text-white transition-all shadow-sm";
+            
+            const sentenceEl = document.getElementById('hurt-sentence');
+            const explanationEl = document.getElementById('hurt-explanation');
+            
+            if (bodyType === 'leg') {
+                sentenceEl.innerHTML = 'My leg <span class="text-rose-600 underline font-extrabold decoration-2">hurts</span>.';
+                explanationEl.innerText = "單數部位 (leg) 當主詞，動詞必須加 s 寫成 hurts！";
+            } else if (bodyType === 'legs') {
+                sentenceEl.innerHTML = 'My legs <span class="text-indigo-600 underline font-extrabold decoration-2">hurt</span>.';
+                explanationEl.innerText = "複數部位 (legs) 當主詞，動詞要用原形，不能加 s 喔！";
+            } else if (bodyType === 'foot') {
+                sentenceEl.innerHTML = 'My foot <span class="text-rose-600 underline font-extrabold decoration-2">hurts</span>.';
+                explanationEl.innerText = "單數部位 (foot 一隻腳) 當主詞，動詞要加 s 寫成 hurts！";
+            } else if (bodyType === 'feet') {
+                sentenceEl.innerHTML = 'My feet <span class="text-indigo-600 underline font-extrabold decoration-2">hurt</span>.';
+                explanationEl.innerText = "複數部位 (feet 雙腳) 當主詞，動詞不用加 s 寫成 hurt！";
+            }
+        }
+
+        // Handle quiz answers interactive flow
+        function answerQuestion(buttonEl, questionId, chosenOption, isCorrect) {
+            // Find parent question item
+            const parent = buttonEl.closest('.quiz-item');
+            
+            // Check if question has already been correctly answered
+            if (scoreState[questionId] === true) return;
+            
+            // Get all siblings in option list
+            const options = parent.querySelectorAll('.quiz-option');
+            
+            // Disable options
+            options.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            });
+            
+            const explanationEl = parent.querySelector('.explanation');
+            
+            if (isCorrect) {
+                // Correct answer UI
+                buttonEl.classList.remove('opacity-50');
+                buttonEl.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+                explanationEl.innerHTML = `<strong class="text-emerald-800">🎉 答對了！</strong><br>${speechExplanations[questionId]}`;
+                explanationEl.classList.remove('hidden');
+                
+                scoreState[questionId] = true;
+                xpPoints += 10;
+                speak("Great job! That's correct!");
+            } else {
+                // Incorrect answer UI
+                buttonEl.classList.remove('opacity-50');
+                buttonEl.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+                explanationEl.innerHTML = `<strong class="text-rose-800">❌ 答錯囉，沒關係！</strong>再看一次文法提醒，然後按下方按鈕重新試試看喔！<button onclick="retryQuestion('${questionId}')" class="mt-2 block bg-slate-800 text-white font-bold text-[10px] px-2.5 py-1 rounded">重試本題</button>`;
+                explanationEl.classList.remove('hidden');
+                
+                scoreState[questionId] = false;
+                speak("Try again, you can do it!");
+            }
+            
+            updateProgress();
+        }
+
+        // Reset an individual question for retrying
+        function retryQuestion(questionId) {
+            const parent = document.querySelector(`.quiz-item[data-q="${questionId}"]`);
+            const options = parent.querySelectorAll('.quiz-option');
+            const explanationEl = parent.querySelector('.explanation');
+            
+            explanationEl.classList.add('hidden');
+            scoreState[questionId] = null;
+            
+            options.forEach(btn => {
+                btn.disabled = false;
+                btn.className = "quiz-option w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 transition text-xs font-semibold";
+            });
+        }
+
+        // Update gamified rewards and overall completion trackers
+        function updateProgress() {
+            // Count completed
+            let correctCount = 0;
+            let totalCount = Object.keys(scoreState).length;
+            
+            for (let q in scoreState) {
+                if (scoreState[q] === true) correctCount++;
+            }
+            
+            // Progress percentage for visual top bar
+            const percent = (correctCount / totalCount) * 100;
+            document.getElementById('overall-progress').style.width = `${percent}%`;
+            
+            // XP points display
+            document.getElementById('xp-display').innerText = `${xpPoints} XP`;
+            document.getElementById('score-xp-display').innerText = `${xpPoints} XP`;
+            
+            // Answers statistics display
+            document.getElementById('correct-count-display').innerText = `${correctCount} / ${totalCount} 題`;
+
+            // Badge validation logic
+            let badgesUnlocked = 0;
+            
+            // Unit 3 Mastery Badge
+            if (scoreState.u3_1 === true && scoreState.u3_2 === true && scoreState.u3_3 === true) {
+                document.getElementById('badge-u3').classList.remove('opacity-40');
+                document.getElementById('badge-u3').classList.add('border-emerald-500', 'bg-emerald-50/50', 'scale-105');
+                badgesUnlocked++;
+            }
+            
+            // Unit 4 Mastery Badge
+            if (scoreState.u4_1 === true && scoreState.u4_2 === true && scoreState.u4_3 === true) {
+                document.getElementById('badge-u4').classList.remove('opacity-40');
+                document.getElementById('badge-u4').classList.add('border-rose-500', 'bg-rose-50/50', 'scale-105');
+                badgesUnlocked++;
+            }
+            
+            // Phonics Mastery Badge
+            if (scoreState.ph_1 === true && scoreState.ph_2 === true) {
+                document.getElementById('badge-ph').classList.remove('opacity-40');
+                document.getElementById('badge-ph').classList.add('border-violet-500', 'bg-violet-50/50', 'scale-105');
+                badgesUnlocked++;
+            }
+            
+            // All-Complete Grand Master Badge
+            if (correctCount === totalCount) {
+                document.getElementById('badge-perfect').classList.remove('opacity-40');
+                document.getElementById('badge-perfect').classList.add('border-yellow-500', 'bg-yellow-50/50', 'scale-105');
+                badgesUnlocked++;
+                
+                // Grand celebration confetti trigger
+                triggerCelebration();
+            }
+            
+            document.getElementById('badge-count').innerText = `${badgesUnlocked}/4`;
+            document.getElementById('unlocked-badge-display').innerText = `${badgesUnlocked} / 4 個`;
+        }
+
+        // Custom Confetti physics generator (pure Canvas solution)
+        let animationFrameId = null;
+        function triggerCelebration() {
+            speak("Congratulations! You are an English master!");
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Resize canvas to cover viewport
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const confettiCount = 150;
+            const confettiArr = [];
+            const colors = ['#f43f5e', '#3b82f6', '#10b981', '#eab308', '#a855f7', '#ff7849'];
+            
+            for (let i = 0; i < confettiCount; i++) {
+                confettiArr.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 4 - 2
+                });
+            }
+            
+            let ticks = 0;
+            function updateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                confettiArr.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+                    
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                    ctx.restore();
+                    
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+                
+                ticks++;
+                if (ticks < 200) { // animate for ~3-4 seconds
+                    animationFrameId = requestAnimationFrame(updateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            updateConfetti();
+        }
+
+        // Reset and try again handler
+        function resetAndTryAgain() {
+            for (let q in scoreState) {
+                retryQuestion(q);
+            }
+            xpPoints = 0;
+            
+            // Reset medal cards styles
+            document.querySelectorAll('#badge-u3, #badge-u4, #badge-ph, #badge-perfect').forEach(el => {
+                el.className = "bg-slate-50 p-5 rounded-2xl border-2 border-dashed border-slate-200 text-center opacity-40 transition-all duration-500 flex flex-col justify-center items-center";
+            });
+            
+            updateProgress();
+            switchTab('unit3');
+            speak("Welcome back, let's try again!");
+        }
+
+        // Window onload initialization
+        window.onload = function() {
+            // Set first active state
+            switchTab('unit3');
+            updateProgress();
+        }
+    </script>
+</body>
+</html>
